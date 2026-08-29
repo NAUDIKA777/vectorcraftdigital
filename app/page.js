@@ -1,9 +1,10 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
-import { ArrowUpRight, ArrowRight } from 'lucide-react'
+import { ArrowUpRight, ArrowRight, Search, X } from 'lucide-react'
+import { Input } from '@/components/ui/input'
 
 const HERO_IMG = 'https://images.unsplash.com/photo-1761998066489-4f32b9a4dff8?fm=jpg&q=85&w=3000'
 
@@ -45,6 +46,15 @@ function ProductCard({ product, index }) {
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground line-clamp-2">
               {product.shortDescription}
             </p>
+            {product.tags?.length > 0 && (
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {product.tags.slice(0, 3).map((t) => (
+                  <span key={t} className="border border-border px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                    {t}
+                  </span>
+                ))}
+              </div>
+            )}
             <div className="mt-6 flex items-center justify-between">
               <PriceBadge product={product} />
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground/80 transition-colors group-hover:text-foreground">
@@ -62,6 +72,9 @@ function ProductCard({ product, index }) {
 export default function App() {
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
+  const [query, setQuery] = useState('')
+  const [pricing, setPricing] = useState('all') // all | one-time | subscription
+  const [activeTag, setActiveTag] = useState(null)
 
   useEffect(() => {
     fetch('/api/products')
@@ -70,6 +83,28 @@ export default function App() {
       .catch(() => setProducts([]))
       .finally(() => setLoading(false))
   }, [])
+
+  const allTags = useMemo(() => {
+    const set = new Set()
+    products.forEach((p) => (p.tags || []).forEach((t) => set.add(t)))
+    return Array.from(set).sort()
+  }, [products])
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return products.filter((p) => {
+      if (pricing !== 'all' && p.pricingType !== pricing) return false
+      if (activeTag && !(p.tags || []).includes(activeTag)) return false
+      if (q) {
+        const hay = `${p.name} ${p.shortDescription} ${(p.tags || []).join(' ')}`.toLowerCase()
+        if (!hay.includes(q)) return false
+      }
+      return true
+    })
+  }, [products, query, pricing, activeTag])
+
+  const clearFilters = () => { setQuery(''); setPricing('all'); setActiveTag(null) }
+  const hasFilters = query || pricing !== 'all' || activeTag
 
   return (
     <div className="min-h-screen bg-background">
@@ -136,17 +171,72 @@ export default function App() {
           <span className="hidden font-mono text-xs uppercase tracking-widest text-muted-foreground sm:block">Catalog / 2025</span>
         </div>
 
+        {/* Search + Filters */}
+        <div className="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="relative w-full lg:max-w-sm">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search utilities…"
+              className="pl-9"
+            />
+          </div>
+          <div className="flex items-center gap-1 border border-border p-1">
+            {[
+              { k: 'all', label: 'All' },
+              { k: 'one-time', label: 'One-Time' },
+              { k: 'subscription', label: 'Subscription' },
+            ].map((opt) => (
+              <button
+                key={opt.k}
+                onClick={() => setPricing(opt.k)}
+                className={`px-4 py-1.5 font-mono text-xs uppercase tracking-widest transition-colors ${
+                  pricing === opt.k ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Tag chips */}
+        {allTags.length > 0 && (
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Browse by type</span>
+            {allTags.map((t) => (
+              <button
+                key={t}
+                onClick={() => setActiveTag(activeTag === t ? null : t)}
+                className={`border px-3 py-1 font-mono text-[10px] uppercase tracking-widest transition-colors ${
+                  activeTag === t ? 'border-foreground bg-foreground text-background' : 'border-border text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {t}
+              </button>
+            ))}
+            {hasFilters && (
+              <button onClick={clearFilters} className="inline-flex items-center gap-1 px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground">
+                <X className="h-3 w-3" /> Clear
+              </button>
+            )}
+          </div>
+        )}
+
         {loading ? (
           <div className="grid grid-cols-1 gap-px bg-border sm:grid-cols-2 lg:grid-cols-3 mt-8">
             {[...Array(3)].map((_, i) => (
               <div key={i} className="aspect-[16/10] animate-pulse bg-card" />
             ))}
           </div>
-        ) : products.length === 0 ? (
-          <div className="mt-16 text-center text-muted-foreground">No products yet.</div>
+        ) : filtered.length === 0 ? (
+          <div className="mt-16 border border-dashed border-border py-16 text-center text-muted-foreground">
+            No utilities match your filters.
+          </div>
         ) : (
           <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {products.map((p, i) => (
+            {filtered.map((p, i) => (
               <ProductCard key={p.id} product={p} index={i} />
             ))}
           </div>

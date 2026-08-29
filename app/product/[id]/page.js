@@ -55,6 +55,15 @@ export default function ProductPage() {
           </span>
           <h1 className="mt-4 text-4xl font-semibold tracking-swiss sm:text-6xl">{product.name}</h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">{product.shortDescription}</p>
+          {product.tags?.length > 0 && (
+            <div className="mt-6 flex flex-wrap gap-2">
+              {product.tags.map((t) => (
+                <span key={t} className="border border-border px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                  {t}
+                </span>
+              ))}
+            </div>
+          )}
         </motion.div>
 
         {/* Hero image */}

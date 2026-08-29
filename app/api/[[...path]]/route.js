@@ -59,6 +59,7 @@ function seedProducts() {
         { label: 'License', value: 'Single seat, lifetime updates' },
         { label: 'Footprint', value: '18 MB installer' }
       ],
+      tags: ['Images', 'Optimization'],
       screenshots: [IMG.a, IMG.c],
       order: 0,
       createdAt: now
@@ -86,6 +87,7 @@ function seedProducts() {
         { label: 'License', value: 'Monthly subscription' },
         { label: 'Updates', value: 'Rolling, included' }
       ],
+      tags: ['Conversion', 'Files'],
       screenshots: [IMG.b, IMG.d],
       order: 1,
       createdAt: now
@@ -113,6 +115,7 @@ function seedProducts() {
         { label: 'License', value: 'Single seat, lifetime' },
         { label: 'Sync', value: 'None — fully local' }
       ],
+      tags: ['Security', 'Privacy'],
       screenshots: [IMG.c, IMG.a],
       order: 2,
       createdAt: now
@@ -140,6 +143,7 @@ function seedProducts() {
         { label: 'License', value: 'Single seat, lifetime' },
         { label: 'Footprint', value: '12 MB installer' }
       ],
+      tags: ['Privacy', 'Files'],
       screenshots: [IMG.d, IMG.b],
       order: 3,
       createdAt: now
@@ -215,6 +219,7 @@ async function handleRoute(request, { params }) {
         features: Array.isArray(body.features) ? body.features : [],
         specs: Array.isArray(body.specs) ? body.specs : [],
         screenshots: Array.isArray(body.screenshots) ? body.screenshots : [],
+        tags: Array.isArray(body.tags) ? body.tags : [],
         order: typeof body.order === 'number' ? body.order : count,
         createdAt: new Date()
       }
@@ -249,7 +254,7 @@ async function handleRoute(request, { params }) {
         }
         const body = await request.json()
         const update = {}
-        const fields = ['name', 'shortDescription', 'longOverview', 'pricingType', 'price', 'currency', 'thumbnail', 'checkoutLink', 'features', 'specs', 'screenshots', 'order']
+        const fields = ['name', 'shortDescription', 'longOverview', 'pricingType', 'price', 'currency', 'thumbnail', 'checkoutLink', 'features', 'specs', 'screenshots', 'tags', 'order']
         for (const f of fields) {
           if (body[f] !== undefined) {
             update[f] = f === 'price' ? Number(body[f]) : body[f]
@@ -267,6 +272,42 @@ async function handleRoute(request, { params }) {
         return handleCORS(NextResponse.json({ success: true }))
       }
     }
+
+    // Upload image - POST /upload (auth). Body: { data: base64, contentType }
+    if (route === '/upload' && method === 'POST') {
+      if (!isAuthed(request)) {
+        return handleCORS(NextResponse.json({ error: 'Unauthorized' }, { status: 401 }))
+      }
+      const body = await request.json()
+      if (!body.data) {
+        return handleCORS(NextResponse.json({ error: 'No image data' }, { status: 400 }))
+      }
+      const uid = uuidv4()
+      await db.collection('uploads').insertOne({
+        id: uid,
+        data: body.data,
+        contentType: body.contentType || 'image/webp',
+        createdAt: new Date()
+      })
+      return handleCORS(NextResponse.json({ url: `/api/uploads/${uid}` }))
+    }
+
+    // Serve uploaded image - GET /uploads/:id
+    if (path[0] === 'uploads' && path[1] && method === 'GET') {
+      const doc = await db.collection('uploads').findOne({ id: path[1] })
+      if (!doc) {
+        return handleCORS(NextResponse.json({ error: 'Not found' }, { status: 404 }))
+      }
+      const buffer = Buffer.from(doc.data, 'base64')
+      return new NextResponse(buffer, {
+        status: 200,
+        headers: {
+          'Content-Type': doc.contentType || 'image/webp',
+          'Cache-Control': 'public, max-age=31536000, immutable'
+        }
+      })
+    }
+
 
     return handleCORS(NextResponse.json({ error: `Route ${route} not found` }, { status: 404 }))
   } catch (error) {

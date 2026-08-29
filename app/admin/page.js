@@ -17,14 +17,14 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
-import { Plus, Pencil, Trash2, ArrowUp, ArrowDown, LogOut, ExternalLink } from 'lucide-react'
+import { Plus, Pencil, Trash2, ArrowUp, ArrowDown, LogOut, ExternalLink, Upload } from 'lucide-react'
 
 const TOKEN_KEY = 'vc_admin_token'
 
 const emptyForm = {
   name: '', shortDescription: '', longOverview: '', pricingType: 'one-time',
   price: '', currency: 'USD', thumbnail: '', checkoutLink: '',
-  featuresText: '', specsText: '', screenshotsText: '',
+  featuresText: '', specsText: '', screenshotsText: '', tagsText: '',
 }
 
 function toForm(p) {
@@ -35,6 +35,7 @@ function toForm(p) {
     featuresText: (p.features || []).join('\n'),
     specsText: (p.specs || []).map((s) => `${s.label}: ${s.value}`).join('\n'),
     screenshotsText: (p.screenshots || []).join('\n'),
+    tagsText: (p.tags || []).join(', '),
   }
 }
 
@@ -50,7 +51,33 @@ function fromForm(f) {
       return { label: line.slice(0, idx).trim(), value: line.slice(idx + 1).trim() }
     }),
     screenshots: f.screenshotsText.split('\n').map((s) => s.trim()).filter(Boolean),
+    tags: f.tagsText.split(',').map((s) => s.trim()).filter(Boolean),
   }
+}
+
+// Downscale an image in the browser so uploads stay small and fast.
+function resizeImage(file, maxW = 1000) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => {
+      const img = new Image()
+      img.onload = () => {
+        const scale = Math.min(1, maxW / img.width)
+        const w = Math.round(img.width * scale)
+        const h = Math.round(img.height * scale)
+        const canvas = document.createElement('canvas')
+        canvas.width = w
+        canvas.height = h
+        const ctx = canvas.getContext('2d')
+        ctx.drawImage(img, 0, 0, w, h)
+        resolve(canvas.toDataURL('image/webp', 0.85))
+      }
+      img.onerror = reject
+      img.src = reader.result
+    }
+    reader.onerror = reject
+    reader.readAsDataURL(file)
+  })
 }
 
 function LoginScreen({ onLogin }) {
@@ -100,20 +127,54 @@ function LoginScreen({ onLogin }) {
   )
 }
 
-function ProductForm({ initial, onSubmit, onClose }) {
+function ProductForm({ initial, onSubmit, onClose, uploadImage }) {
   const [form, setForm] = useState(initial)
+  const [uploading, setUploading] = useState(false)
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
+
+  const handleFile = async (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setUploading(true)
+    try {
+      const url = await uploadImage(file)
+      if (url) {
+        setForm((f) => ({ ...f, thumbnail: url }))
+        toast.success('Image uploaded.')
+      } else {
+        toast.error('Upload failed.')
+      }
+    } catch {
+      toast.error('Upload failed.')
+    } finally {
+      setUploading(false)
+      e.target.value = ''
+    }
+  }
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label>Product Name</Label>
-          <Input value={form.name} onChange={set('name')} placeholder="PixelForge" />
-        </div>
-        <div className="space-y-2">
-          <Label>Thumbnail Image URL</Label>
-          <Input value={form.thumbnail} onChange={set('thumbnail')} placeholder="https://\u2026" />
+      <div className="space-y-2">
+        <Label>Product Name</Label>
+        <Input value={form.name} onChange={set('name')} placeholder="PixelForge" />
+      </div>
+
+      <div className="space-y-2">
+        <Label>Thumbnail Image</Label>
+        <div className="flex items-start gap-4">
+          <div className="h-20 w-28 shrink-0 overflow-hidden border border-border bg-muted">
+            {form.thumbnail
+              ? <img src={form.thumbnail} alt="" className="h-full w-full object-cover" />
+              : <div className="flex h-full w-full items-center justify-center font-mono text-[10px] uppercase tracking-widest text-muted-foreground">No image</div>}
+          </div>
+          <div className="flex-1 space-y-2">
+            <label className="inline-flex cursor-pointer items-center gap-2 border border-border px-3 py-2 text-sm transition-colors hover:bg-accent">
+              <Upload className="h-4 w-4" />
+              {uploading ? 'Uploading\u2026' : 'Upload image'}
+              <input type="file" accept="image/*" className="hidden" onChange={handleFile} disabled={uploading} />
+            </label>
+            <Input value={form.thumbnail} onChange={set('thumbnail')} placeholder="\u2026or paste an image URL" />
+          </div>
         </div>
       </div>
 
@@ -151,6 +212,11 @@ function ProductForm({ initial, onSubmit, onClose }) {
       <div className="space-y-2">
         <Label>Checkout Link (Stripe Payment Link)</Label>
         <Input value={form.checkoutLink} onChange={set('checkoutLink')} placeholder="https://buy.stripe.com/\u2026" />
+      </div>
+
+      <div className="space-y-2">
+        <Label>Tags <span className="text-muted-foreground">(comma separated \u2014 used for browse-by-type)</span></Label>
+        <Input value={form.tagsText} onChange={set('tagsText')} placeholder="Images, Optimization, Privacy" />
       </div>
 
       <div className="space-y-2">
@@ -202,6 +268,18 @@ export default function AdminPage() {
   useEffect(() => { if (token) load() }, [token, load])
 
   const authHeaders = { 'Content-Type': 'application/json', 'x-admin-token': token }
+
+  const uploadImage = async (file) => {
+    const dataUrl = await resizeImage(file)
+    const base64 = dataUrl.split(',')[1]
+    const contentType = dataUrl.substring(5, dataUrl.indexOf(';'))
+    const res = await fetch('/api/upload', {
+      method: 'POST', headers: authHeaders, body: JSON.stringify({ data: base64, contentType }),
+    })
+    if (!res.ok) return null
+    const d = await res.json()
+    return d.url
+  }
 
   const openCreate = () => { setEditing(null); setDialogOpen(true) }
   const openEdit = (p) => { setEditing(p); setDialogOpen(true) }
@@ -291,6 +369,7 @@ export default function AdminPage() {
                 initial={editing ? toForm(editing) : emptyForm}
                 onSubmit={handleSubmit}
                 onClose={() => setDialogOpen(false)}
+                uploadImage={uploadImage}
               />
             </DialogContent>
           </Dialog>

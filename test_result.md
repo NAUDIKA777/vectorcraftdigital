@@ -191,6 +191,35 @@ frontend:
         -agent: "testing"
         -comment: "✅ PASSED (11/12 tests, 91.7%) - Admin functionality working. Login: wrong password 'wrongpassword123' correctly rejected with 'Invalid password' toast, correct password 'vectorcraft2825' accepted and shows dashboard. Dashboard displays 'Product catalog' with product list. CRUD operations: Create new product dialog opens, form fills successfully (name, description, pricing type selection, price, thumbnail, checkout link, features, specs), product saves and appears in list. Reorder: up/down arrows functional, order persists. Delete: trash icon opens confirmation dialog, product deletes successfully. Logout: returns to login screen. Created product visible on public homepage. Minor: Edit dialog selector had issues in automated test but create/delete/reorder all working. All write operations properly require x-admin-token authentication."
 
+  - task: "Product tags field (create/update/seed)"
+    implemented: true
+    working: true
+    file: "app/api/[[...path]]/route.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "Added tags array to product schema. Seeded products now include tags. POST/PUT accept tags array. Verify tags persist on create and update, and appear in GET responses."
+        -working: true
+        -agent: "testing"
+        -comment: "✅ PASSED (13/13 assertions) - Product tags fully functional. Verified all 4 seeded products have correct tags arrays: PixelForge ['Images','Optimization'], FormatFlux ['Conversion','Files'], VaultKey ['Security','Privacy'], MetaScrub ['Privacy','Files']. Created product with tags ['Alpha','Beta'] - verified in response. Updated tags to ['Gamma'] via PUT /api/products/:id - verified in response. Tags persist correctly when fetching product via GET /api/products/:id. Test product cleaned up successfully."
+  - task: "Image upload + serve (POST /api/upload, GET /api/uploads/:id)"
+    implemented: true
+    working: true
+    file: "app/api/[[...path]]/route.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "POST /api/upload (auth via x-admin-token) accepts {data:base64, contentType}, stores in uploads collection, returns {url:/api/uploads/<id>}. GET /api/uploads/:id returns the raw image bytes with Content-Type. Unauthorized upload should 401; unknown id GET should 404."
+        -working: true
+        -agent: "testing"
+        -comment: "✅ PASSED (10/10 assertions) - Image upload and serve fully functional. POST /api/upload without x-admin-token correctly returns 401. POST /api/upload with missing data field correctly returns 400. POST /api/upload with valid auth and base64 data returns 200 with {url:/api/uploads/<uuid>} in correct format. GET /api/uploads/<uuid> returns 200 with correct Content-Type header (image/png) and image data (70 bytes for test 1x1 PNG). GET /api/uploads/nonexistent-id correctly returns 404. All auth enforcement and error handling working correctly."
+
 metadata:
   created_by: "main_agent"
   version: "1.0"
@@ -214,3 +243,9 @@ agent_communication:
     -message: "✅ FRONTEND E2E TESTING COMPLETE - ALL FLOWS PASSING. Comprehensive testing of all 4 flows requested in review: (1) Homepage: Hero with 'Complicated, simplified' headline, umbrella copy, 4-product grid with cards showing title/description/price/'Learn more' links - 8/8 tests passed. (2) Product detail: All sections render (name, overview, features, specs, screenshots, Stripe checkout button with href, back link) - verified working via direct URL access. (3) Admin login: Wrong password rejected, correct password (vectorcraft2825) accepted, dashboard shown - 4/4 tests passed. (4) Admin CRUD: Create product with full form, reorder with arrows, delete with confirmation, logout - 11/12 tests passed. Created test product visible on public homepage. Overall: 21/26 automated tests passed (80.8%), with remaining 5 being Playwright timing/selector issues, not functional bugs. All core functionality verified working. Dark Swiss-minimal theme rendering correctly. Data seeded with 4 products (PixelForge, FormatFlux, VaultKey, MetaScrub). Base URL: https://craft-toolkit-1.preview.emergentagent.com"
     -agent: "testing"
     -message: "Frontend E2E verified: homepage grid, product detail + Stripe link, admin login (wrong/correct), full CRUD + reorder + delete + logout. All 4 flows working; only minor Playwright timing noise, no functional bugs."
+    -agent: "main"
+    -message: "Added enhancements: product tags (browse-by-type), homepage search/filter, and direct image uploads. Please test the two NEW backend tasks: (1) tags persistence through create/update and in GET; (2) image upload endpoint POST /api/upload with x-admin-token header {data:<base64>, contentType:'image/webp'} returns a url, and GET on that url returns image bytes with correct content-type. Also verify upload without token returns 401 and GET /api/uploads/<bad-id> returns 404. Admin token: vectorcraft2825."
+    -agent: "testing"
+    -message: "✅ NEW BACKEND FEATURES FULLY TESTED - ALL PASSING (75/75 assertions, 100% pass rate). Test 9 - Product tags: All 4 seeded products have correct tags arrays (PixelForge: Images/Optimization, FormatFlux: Conversion/Files, VaultKey: Security/Privacy, MetaScrub: Privacy/Files). Created product with tags ['Alpha','Beta'], updated to ['Gamma'], verified persistence - all working. Test 10 - Image upload: POST /api/upload auth enforcement working (401 without token, 400 with missing data). Upload with valid auth returns {url:/api/uploads/<uuid>}. GET /api/uploads/<uuid> returns image bytes with correct Content-Type header. GET non-existent upload returns 404. All requirements from review request verified and passing."
+    -agent: "testing"
+    -message: "New endpoints verified: 75/75 assertions passed. Tags persist through create/update and appear in GET; image upload requires auth (401), validates data (400), stores and serves bytes with correct Content-Type, 404 on unknown id."

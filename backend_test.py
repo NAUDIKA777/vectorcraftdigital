@@ -625,6 +625,296 @@ def test_8_edge_cases():
         test_results["failed"] += 1
         test_results["errors"].append(f"Edge cases: Exception - {str(e)}")
 
+def test_9_product_tags():
+    """Test 9: Product tags field - create, update, and seed verification"""
+    log_test("9. Product tags field - create, update, and seed verification")
+    
+    headers = {"x-admin-token": ADMIN_PASSWORD}
+    created_id = None
+    
+    try:
+        # Step 1: Verify seeded products include tags
+        log_info("Step 1: Verify seeded products include tags array")
+        response = requests.get(f"{BASE_URL}/products", timeout=10)
+        
+        if not assert_status(response, 200, "GET /products for tags"):
+            return
+        
+        products = response.json()
+        
+        # Check expected tags for seeded products
+        expected_tags = {
+            'PixelForge': ['Images', 'Optimization'],
+            'FormatFlux': ['Conversion', 'Files'],
+            'VaultKey': ['Security', 'Privacy'],
+            'MetaScrub': ['Privacy', 'Files']
+        }
+        
+        all_tags_valid = True
+        for product in products:
+            name = product.get('name')
+            if name in expected_tags:
+                if 'tags' not in product:
+                    log_error(f"Product {name} missing tags field")
+                    test_results["failed"] += 1
+                    test_results["errors"].append(f"Tags: {name} missing tags field")
+                    all_tags_valid = False
+                elif not isinstance(product['tags'], list):
+                    log_error(f"Product {name} tags is not an array")
+                    test_results["failed"] += 1
+                    test_results["errors"].append(f"Tags: {name} tags not array")
+                    all_tags_valid = False
+                elif product['tags'] != expected_tags[name]:
+                    log_error(f"Product {name} has wrong tags. Expected {expected_tags[name]}, got {product['tags']}")
+                    test_results["failed"] += 1
+                    test_results["errors"].append(f"Tags: {name} wrong tags")
+                    all_tags_valid = False
+                else:
+                    log_success(f"Product {name} has correct tags: {product['tags']}")
+                    test_results["passed"] += 1
+        
+        if all_tags_valid:
+            log_success("All seeded products have correct tags arrays")
+        
+        # Step 2: Create product with tags
+        log_info("Step 2: CREATE product with tags - POST /api/products")
+        new_product = {
+            "name": "TagTestProduct",
+            "shortDescription": "Testing tags functionality",
+            "longOverview": "This product tests the tags field",
+            "pricingType": "one-time",
+            "price": 10,
+            "thumbnail": "https://example.com/thumb.jpg",
+            "checkoutLink": "https://buy.stripe.com/test_tagtest",
+            "features": ["Feature 1"],
+            "specs": [{"label": "Test", "value": "Value"}],
+            "screenshots": [],
+            "tags": ["Alpha", "Beta"]
+        }
+        
+        response = requests.post(
+            f"{BASE_URL}/products",
+            json=new_product,
+            headers=headers,
+            timeout=10
+        )
+        
+        if not assert_status(response, 200, "CREATE product with tags"):
+            return
+        
+        created = response.json()
+        created_id = created.get('id')
+        
+        if not created_id:
+            log_error("Created product has no ID")
+            test_results["failed"] += 1
+            test_results["errors"].append("Tags CREATE: No ID returned")
+            return
+        
+        log_success(f"Product created with ID: {created_id}")
+        test_results["passed"] += 1
+        
+        # Verify tags in response
+        if 'tags' not in created:
+            log_error("Created product response missing tags field")
+            test_results["failed"] += 1
+            test_results["errors"].append("Tags CREATE: Response missing tags")
+        elif created['tags'] != ["Alpha", "Beta"]:
+            log_error(f"Created product has wrong tags. Expected ['Alpha', 'Beta'], got {created['tags']}")
+            test_results["failed"] += 1
+            test_results["errors"].append("Tags CREATE: Wrong tags in response")
+        else:
+            log_success(f"Created product has correct tags: {created['tags']}")
+            test_results["passed"] += 1
+        
+        # Step 3: Update tags - PUT /api/products/:id
+        log_info(f"Step 3: UPDATE tags - PUT /api/products/{created_id}")
+        update_data = {
+            "tags": ["Gamma"]
+        }
+        
+        response = requests.put(
+            f"{BASE_URL}/products/{created_id}",
+            json=update_data,
+            headers=headers,
+            timeout=10
+        )
+        
+        if not assert_status(response, 200, "UPDATE product tags"):
+            return
+        
+        updated = response.json()
+        
+        if 'tags' not in updated:
+            log_error("Updated product response missing tags field")
+            test_results["failed"] += 1
+            test_results["errors"].append("Tags UPDATE: Response missing tags")
+        elif updated['tags'] != ["Gamma"]:
+            log_error(f"Updated product has wrong tags. Expected ['Gamma'], got {updated['tags']}")
+            test_results["failed"] += 1
+            test_results["errors"].append("Tags UPDATE: Wrong tags in response")
+        else:
+            log_success(f"Product tags updated successfully: {updated['tags']}")
+            test_results["passed"] += 1
+        
+        # Step 4: Verify tags persist - GET /api/products/:id
+        log_info(f"Step 4: Verify tags persist - GET /api/products/{created_id}")
+        response = requests.get(f"{BASE_URL}/products/{created_id}", timeout=10)
+        
+        if not assert_status(response, 200, "GET product after tags update"):
+            return
+        
+        fetched = response.json()
+        
+        if 'tags' not in fetched:
+            log_error("Fetched product missing tags field")
+            test_results["failed"] += 1
+            test_results["errors"].append("Tags GET: Missing tags field")
+        elif fetched['tags'] != ["Gamma"]:
+            log_error(f"Tags not persisted. Expected ['Gamma'], got {fetched['tags']}")
+            test_results["failed"] += 1
+            test_results["errors"].append("Tags GET: Tags not persisted")
+        else:
+            log_success(f"Tags persisted correctly: {fetched['tags']}")
+            test_results["passed"] += 1
+        
+        # Step 5: Clean up - DELETE test product
+        log_info(f"Step 5: Clean up - DELETE /api/products/{created_id}")
+        response = requests.delete(
+            f"{BASE_URL}/products/{created_id}",
+            headers=headers,
+            timeout=10
+        )
+        
+        if assert_status(response, 200, "DELETE test product"):
+            log_success("Test product deleted successfully")
+        
+    except Exception as e:
+        log_error(f"Exception during test: {str(e)}")
+        test_results["failed"] += 1
+        test_results["errors"].append(f"Product tags: Exception - {str(e)}")
+        
+        # Try to clean up if we created a product
+        if created_id:
+            try:
+                requests.delete(f"{BASE_URL}/products/{created_id}", headers=headers, timeout=5)
+            except:
+                pass
+
+def test_10_image_upload():
+    """Test 10: Image upload and serve - POST /api/upload, GET /api/uploads/:id"""
+    log_test("10. Image upload and serve - POST /api/upload, GET /api/uploads/:id")
+    
+    headers = {"x-admin-token": ADMIN_PASSWORD}
+    
+    # Valid 1x1 PNG base64 (tiny transparent PNG)
+    valid_png_base64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+    
+    try:
+        # Step 1: POST /api/upload without auth - should return 401
+        log_info("Step 1: POST /api/upload without auth - should return 401")
+        response = requests.post(
+            f"{BASE_URL}/upload",
+            json={"data": valid_png_base64, "contentType": "image/png"},
+            timeout=10
+        )
+        
+        if assert_status(response, 401, "Upload without auth"):
+            log_success("Upload correctly rejected without auth")
+        
+        # Step 2: POST /api/upload with missing data field - should return 400
+        log_info("Step 2: POST /api/upload with missing data field - should return 400")
+        response = requests.post(
+            f"{BASE_URL}/upload",
+            json={"contentType": "image/png"},
+            headers=headers,
+            timeout=10
+        )
+        
+        if assert_status(response, 400, "Upload with missing data"):
+            log_success("Upload correctly rejected with missing data field")
+        
+        # Step 3: POST /api/upload with valid auth and data - should return 200 with url
+        log_info("Step 3: POST /api/upload with valid auth and data - should return 200")
+        response = requests.post(
+            f"{BASE_URL}/upload",
+            json={"data": valid_png_base64, "contentType": "image/png"},
+            headers=headers,
+            timeout=10
+        )
+        
+        if not assert_status(response, 200, "Upload with auth"):
+            return
+        
+        upload_result = response.json()
+        
+        if 'url' not in upload_result:
+            log_error("Upload response missing 'url' field")
+            test_results["failed"] += 1
+            test_results["errors"].append("Upload: Response missing url")
+            return
+        
+        upload_url = upload_result['url']
+        log_success(f"Upload successful, returned URL: {upload_url}")
+        test_results["passed"] += 1
+        
+        # Verify URL format
+        if not upload_url.startswith('/api/uploads/'):
+            log_error(f"Upload URL has wrong format: {upload_url}")
+            test_results["failed"] += 1
+            test_results["errors"].append("Upload: Wrong URL format")
+        else:
+            log_success(f"Upload URL has correct format: {upload_url}")
+            test_results["passed"] += 1
+        
+        # Extract UUID from URL
+        upload_id = upload_url.split('/')[-1]
+        if len(upload_id) == 36 and upload_id.count('-') == 4:
+            log_success(f"Upload ID is UUID format: {upload_id}")
+            test_results["passed"] += 1
+        else:
+            log_error(f"Upload ID is not UUID format: {upload_id}")
+            test_results["failed"] += 1
+            test_results["errors"].append("Upload: ID not UUID format")
+        
+        # Step 4: GET uploaded image - should return 200 with image bytes
+        log_info(f"Step 4: GET {upload_url} - should return image with correct Content-Type")
+        response = requests.get(f"{BASE_URL}{upload_url.replace('/api', '')}", timeout=10)
+        
+        if not assert_status(response, 200, "GET uploaded image"):
+            return
+        
+        # Verify Content-Type header
+        content_type = response.headers.get('Content-Type', '')
+        if content_type == 'image/png':
+            log_success(f"Content-Type header correct: {content_type}")
+            test_results["passed"] += 1
+        else:
+            log_error(f"Content-Type header wrong. Expected 'image/png', got '{content_type}'")
+            test_results["failed"] += 1
+            test_results["errors"].append("Upload GET: Wrong Content-Type")
+        
+        # Verify response body is not empty
+        if len(response.content) > 0:
+            log_success(f"Image data returned (size: {len(response.content)} bytes)")
+            test_results["passed"] += 1
+        else:
+            log_error("Image data is empty")
+            test_results["failed"] += 1
+            test_results["errors"].append("Upload GET: Empty response body")
+        
+        # Step 5: GET non-existent upload - should return 404
+        log_info("Step 5: GET /api/uploads/nonexistent-id - should return 404")
+        response = requests.get(f"{BASE_URL}/uploads/00000000-0000-0000-0000-000000000000", timeout=10)
+        
+        if assert_status(response, 404, "GET non-existent upload"):
+            log_success("Non-existent upload correctly returns 404")
+        
+    except Exception as e:
+        log_error(f"Exception during test: {str(e)}")
+        test_results["failed"] += 1
+        test_results["errors"].append(f"Image upload: Exception - {str(e)}")
+
 def print_summary():
     """Print test summary"""
     print(f"\n{Colors.BLUE}{'='*80}{Colors.END}")
@@ -664,6 +954,8 @@ def main():
     test_6_auth_enforcement_put_delete()
     test_7_reorder()
     test_8_edge_cases()
+    test_9_product_tags()
+    test_10_image_upload()
     
     # Print summary
     success = print_summary()
