@@ -150,11 +150,11 @@ function ProductCard({ product, index, onTagClick }) {
         className="group block h-full"
       >
         <div className="relative flex h-full flex-col overflow-hidden border border-border bg-card">
-          <div className="aspect-[16/10] overflow-hidden bg-muted">
+          <div className="aspect-[16/10] overflow-hidden bg-black/30">
             <img
               src={product.thumbnail}
               alt={product.name}
-              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+              className="h-full w-full object-contain p-5 transition-transform duration-700 group-hover:scale-[1.05]"
             />
           </div>
           <div className="flex flex-1 flex-col border-t border-border p-6">

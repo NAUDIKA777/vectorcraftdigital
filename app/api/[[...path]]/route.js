@@ -29,7 +29,8 @@ const IMG = {
   hero: 'https://images.unsplash.com/photo-1761998066489-4f32b9a4dff8?fm=jpg&q=85&w=3000',
   abstract: 'https://images.pexels.com/photos/34201577/pexels-photo-34201577.png?auto=compress&cs=tinysrgb&w=3000',
   spiral: 'https://images.pexels.com/photos/30766684/pexels-photo-30766684.png?auto=compress&cs=tinysrgb&w=3000',
-  printFade: 'https://customer-assets-7cd3h4nn.emergentagent.net/job_craft-toolkit-1/artifacts/dlyz9mhx_logo%20print%20fade%20studio.png',
+  wisdom: 'https://customer-assets-7cd3h4nn.emergentagent.net/job_craft-toolkit-1/artifacts/0zmzr0s7_LOGO%20WWI.png%20512%20X512.png',
+  printFade: 'https://customer-assets-7cd3h4nn.emergentagent.net/job_craft-toolkit-1/artifacts/6msgbc56_ChatGPT%20Image%20Aug%2028%2C%202026%2C%2009_09_28%20PM.png%20P.F.S..png',
 }
 
 function seedProducts() {
@@ -43,7 +44,7 @@ function seedProducts() {
       pricingType: 'subscription',
       price: 4.99,
       currency: 'USD',
-      thumbnail: IMG.abstract,
+      thumbnail: IMG.wisdom,
       checkoutLink: 'https://wisdomandword.app',
       features: [
         'One curated piece of wisdom, every single day',
@@ -59,7 +60,7 @@ function seedProducts() {
         { label: 'License', value: 'Monthly subscription' }
       ],
       tags: ['Voice', 'Audio Utility', 'Daily Inspiration'],
-      screenshots: [IMG.abstract, IMG.spiral],
+      screenshots: [IMG.wisdom],
       order: 0,
       createdAt: now
     },

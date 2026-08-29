@@ -71,8 +71,8 @@ export default function ProductPage() {
         </motion.div>
 
         {/* Hero image */}
-        <div className="mt-12 overflow-hidden border border-border">
-          <img src={product.thumbnail} alt={product.name} className="aspect-[21/9] w-full object-cover" />
+        <div className="mt-12 overflow-hidden border border-border bg-black/30">
+          <img src={product.thumbnail} alt={product.name} className="mx-auto aspect-[21/9] w-full max-w-2xl object-contain p-6" />
         </div>
 
         <div className="mt-16 grid grid-cols-1 gap-16 lg:grid-cols-3">
