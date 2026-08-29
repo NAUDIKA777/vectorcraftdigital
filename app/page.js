@@ -98,7 +98,7 @@ export default function App() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }}
             className="font-mono text-xs uppercase tracking-[0.35em] text-muted-foreground"
           >
-            VectorCraft Digital — Est. Utility
+            VectorCraftDigital.com — The Utility Company
           </motion.p>
           <motion.h1
             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.1 }}
@@ -110,8 +110,9 @@ export default function App() {
             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.2 }}
             className="mt-8 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg"
           >
-            We build specialized, single-purpose digital utilities that do one hard thing
-            exceptionally well. No bloat, no accounts, no noise — pure utility.
+            VectorCraft Digital is the umbrella home for a growing family of easy-to-use
+            utilities. Each one takes something complicated and makes it effortless — no
+            bloat, no accounts, no noise. Just pure utility.
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.3 }}
@@ -130,7 +131,7 @@ export default function App() {
         <div className="flex items-end justify-between border-b border-border pb-6">
           <div>
             <h2 className="text-2xl font-semibold tracking-swiss">The Utilities</h2>
-            <p className="mt-2 text-sm text-muted-foreground">Purpose-built tools. One job each. Done right.</p>
+            <p className="mt-2 text-sm text-muted-foreground">Easy-to-use tools from VectorCraft Digital. One job each. Done right.</p>
           </div>
           <span className="hidden font-mono text-xs uppercase tracking-widest text-muted-foreground sm:block">Catalog / 2025</span>
         </div>
@@ -157,9 +158,9 @@ export default function App() {
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-6 py-10 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
             <span className="h-2.5 w-2.5 rotate-45 border border-foreground" />
-            <span className="font-mono text-xs uppercase tracking-[0.25em]">VectorCraft Digital</span>
+            <span className="font-mono text-xs uppercase tracking-[0.25em]">VectorCraftDigital.com</span>
           </div>
-          <p className="font-mono text-xs text-muted-foreground">Complicated, simplified. © 2025</p>
+          <p className="font-mono text-xs text-muted-foreground">Easy-to-use utilities. Complicated, simplified. © 2025</p>
         </div>
       </footer>
     </div>
