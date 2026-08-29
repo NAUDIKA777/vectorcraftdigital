@@ -134,6 +134,8 @@ function PriceBadge({ product }) {
 }
 
 function ProductCard({ product, index, onTagClick }) {
+  const external = !!product.checkoutLink
+  const href = product.checkoutLink || `/product/${product.id}`
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
@@ -141,23 +143,28 @@ function ProductCard({ product, index, onTagClick }) {
       viewport={{ once: true, margin: '-60px' }}
       transition={{ duration: 0.5, delay: index * 0.06 }}
     >
-      <Link href={`/product/${product.id}`} className="group block">
-        <div className="relative overflow-hidden border border-border bg-card">
-          <div className="aspect-[16/10] overflow-hidden">
+      <a
+        href={href}
+        target={external ? '_blank' : undefined}
+        rel={external ? 'noopener noreferrer' : undefined}
+        className="group block h-full"
+      >
+        <div className="relative flex h-full flex-col overflow-hidden border border-border bg-card">
+          <div className="aspect-[16/10] overflow-hidden bg-muted">
             <img
               src={product.thumbnail}
               alt={product.name}
-              className="h-full w-full object-cover opacity-70 grayscale transition-all duration-700 group-hover:opacity-100 group-hover:grayscale-0 group-hover:scale-[1.03]"
+              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
             />
           </div>
-          <div className="border-t border-border p-6">
+          <div className="flex flex-1 flex-col border-t border-border p-6">
             <div className="flex items-start justify-between gap-4">
               <h3 className="text-lg font-semibold tracking-swiss">{product.name}</h3>
               <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
                 {product.pricingType === 'subscription' ? 'SUB' : 'ONE-TIME'}
               </span>
             </div>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground line-clamp-2">
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               {product.shortDescription}
             </p>
             {product.tags?.length > 0 && (
@@ -175,28 +182,16 @@ function ProductCard({ product, index, onTagClick }) {
                 ))}
               </div>
             )}
-            <div className="mt-6 flex items-center justify-between">
+            <div className="mt-6 flex items-center justify-between pt-2">
               <PriceBadge product={product} />
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground/80 transition-colors group-hover:text-foreground">
-                Learn more
+                {external ? 'Visit site' : 'Learn more'}
                 <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </span>
             </div>
-            <span
-              role="button"
-              tabIndex={0}
-              onClick={(e) => {
-                e.preventDefault(); e.stopPropagation()
-                if (product.checkoutLink) window.open(product.checkoutLink, '_blank', 'noopener')
-              }}
-              className="mt-4 flex w-full items-center justify-center gap-2 border border-border py-2.5 text-xs font-medium text-foreground/90 transition-colors hover:bg-accent hover:text-foreground"
-            >
-              <ExternalLink className="h-3.5 w-3.5" />
-              Launch Tool
-            </span>
           </div>
         </div>
-      </Link>
+      </a>
     </motion.div>
   )
 }
