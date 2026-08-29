@@ -20,7 +20,7 @@ function PriceBadge({ product }) {
   )
 }
 
-function ProductCard({ product, index }) {
+function ProductCard({ product, index, onTagClick }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
@@ -50,7 +50,13 @@ function ProductCard({ product, index }) {
             {product.tags?.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-1.5">
                 {product.tags.slice(0, 3).map((t) => (
-                  <span key={t} className="border border-border px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                  <span
+                    key={t}
+                    role="button"
+                    tabIndex={0}
+                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); onTagClick?.(t) }}
+                    className="cursor-pointer border border-border px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
+                  >
                     {t}
                   </span>
                 ))}
@@ -85,6 +91,16 @@ export default function App() {
       .finally(() => setLoading(false))
   }, [])
 
+  // Support deep-linking to a tag filter via /?tag=Voice
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const t = new URLSearchParams(window.location.search).get('tag')
+    if (t) {
+      setActiveTag(t)
+      setTimeout(() => document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' }), 400)
+    }
+  }, [])
+
   const allTags = useMemo(() => {
     const set = new Set()
     products.forEach((p) => (p.tags || []).forEach((t) => set.add(t)))
@@ -106,6 +122,13 @@ export default function App() {
 
   const clearFilters = () => { setQuery(''); setPricing('all'); setActiveTag(null) }
   const hasFilters = query || pricing !== 'all' || activeTag
+
+  const handleCardTag = (t) => {
+    setActiveTag((cur) => (cur === t ? null : t))
+    if (typeof document !== 'undefined') {
+      document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' })
+    }
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -238,7 +261,7 @@ export default function App() {
         ) : (
           <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((p, i) => (
-              <ProductCard key={p.id} product={p} index={i} />
+              <ProductCard key={p.id} product={p} index={i} onTagClick={handleCardTag} />
             ))}
           </div>
         )}

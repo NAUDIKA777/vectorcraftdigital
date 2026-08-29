@@ -58,9 +58,13 @@ export default function ProductPage() {
           {product.tags?.length > 0 && (
             <div className="mt-6 flex flex-wrap gap-2">
               {product.tags.map((t) => (
-                <span key={t} className="border border-border px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                <Link
+                  key={t}
+                  href={`/?tag=${encodeURIComponent(t)}`}
+                  className="border border-border px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
+                >
                   {t}
-                </span>
+                </Link>
               ))}
             </div>
           )}
