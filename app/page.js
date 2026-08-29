@@ -41,7 +41,8 @@ const TEAM = [
     role: 'Product Reliability & QA',
     name: 'Marek D\u0105browski',
     quote: 'If it can break under real-world pressure, it doesn\u2019t leave the workshop.',
-    portrait: 'https://images.unsplash.com/photo-1574526783053-c3afac70d448?crop=entropy&cs=srgb&fm=jpg&q=85&w=1200',
+    portrait: 'https://images.unsplash.com/photo-1587397845856-e6cf49176c70?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjh8MHwxfHNlYXJjaHwxfHxzdHVkaW8lMjBwb3J0cmFpdCUyMG1hbnxlbnwwfHx8YmxhY2tfYW5kX3doaXRlfDE3ODgwMzEwMzB8MA&ixlib=rb-4.1.0&q=85&w=1200',
+    mono: true,
     bio: 'Marek breaks things on purpose. He runs every build through brutal real-world stress tests so that by the time a tool reaches you, there are simply no surprises left to find.',
     focus: ['QA automation', 'Edge cases', 'Release engineering'],
     favouriteTool: 'Wisdom and Word',
@@ -63,7 +64,7 @@ function TeamCard({ member, index, products }) {
         <img
           src={member.portrait}
           alt={member.name}
-          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+          className={`h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] ${member.mono ? 'grayscale contrast-125' : ''}`}
         />
       </div>
       <div className="flex flex-1 flex-col border-t border-border p-6">
