@@ -27,10 +27,9 @@ export async function OPTIONS() {
 
 const IMG = {
   hero: 'https://images.unsplash.com/photo-1761998066489-4f32b9a4dff8?fm=jpg&q=85&w=3000',
-  a: 'https://images.unsplash.com/photo-1768522488352-062cc28ce059?fm=jpg&q=85&w=3000',
-  b: 'https://images.pexels.com/photos/29703885/pexels-photo-29703885.jpeg?auto=compress&cs=tinysrgb&w=3000',
-  c: 'https://images.pexels.com/photos/30766684/pexels-photo-30766684.png?auto=compress&cs=tinysrgb&w=3000',
-  d: 'https://images.pexels.com/photos/34201577/pexels-photo-34201577.png?auto=compress&cs=tinysrgb&w=3000',
+  abstract: 'https://images.pexels.com/photos/34201577/pexels-photo-34201577.png?auto=compress&cs=tinysrgb&w=3000',
+  spiral: 'https://images.pexels.com/photos/30766684/pexels-photo-30766684.png?auto=compress&cs=tinysrgb&w=3000',
+  printFade: 'https://customer-assets-7cd3h4nn.emergentagent.net/job_craft-toolkit-1/artifacts/dlyz9mhx_logo%20print%20fade%20studio.png',
 }
 
 function seedProducts() {
@@ -38,114 +37,58 @@ function seedProducts() {
   return [
     {
       id: uuidv4(),
-      name: 'PixelForge',
-      shortDescription: 'Batch image optimizer that crushes file size without visible quality loss.',
-      longOverview: 'PixelForge is a precision image optimization engine built for people who ship. Drop in hundreds of PNG, JPG, or WebP files and PixelForge applies perceptual compression, strips redundant chunks, and re-encodes in parallel across every core on your machine. No cloud upload, no watermarks, no telemetry — everything runs locally at native speed.',
-      pricingType: 'one-time',
-      price: 29,
+      name: 'Wisdom and Word',
+      shortDescription: 'A daily ritual of curated wisdom \u2014 timeless quotes and reflections, on the page or read aloud.',
+      longOverview: 'Wisdom and Word delivers one carefully chosen piece of wisdom every day \u2014 a quote, a proverb, or a short reflection drawn from thinkers across centuries. Read it on the page or let a calm, natural voice read it aloud during your morning routine. Save the lines that move you, build a personal library of favourites, and carry a little daily inspiration wherever you go. No feeds, no noise \u2014 just one good thought a day.',
+      pricingType: 'subscription',
+      price: 4,
       currency: 'USD',
-      thumbnail: IMG.a,
-      checkoutLink: 'https://buy.stripe.com/test_pixelforge',
+      thumbnail: IMG.abstract,
+      checkoutLink: 'https://buy.stripe.com/test_wisdomandword',
       features: [
-        'Lossy & lossless modes with a live quality slider',
-        'Parallel multi-core batch processing',
-        'PNG, JPG, WebP and AVIF support',
-        'Fully offline — files never leave your device',
-        'Drag-and-drop folders with recursive scanning'
+        'One curated piece of wisdom, every single day',
+        'Natural read-aloud voice narration',
+        'Save and revisit your favourite lines',
+        'Fully offline library once downloaded',
+        'Home-screen widget for a daily glance'
       ],
       specs: [
-        { label: 'Platform', value: 'macOS, Windows, Linux' },
-        { label: 'Formats', value: 'PNG / JPG / WebP / AVIF' },
-        { label: 'License', value: 'Single seat, lifetime updates' },
-        { label: 'Footprint', value: '18 MB installer' }
+        { label: 'Platform', value: 'iOS, Android, Web' },
+        { label: 'Delivery', value: 'Daily' },
+        { label: 'Audio', value: 'Multiple read-aloud voices' },
+        { label: 'License', value: 'Monthly subscription' }
       ],
-      tags: ['Images', 'Optimization'],
-      screenshots: [IMG.a, IMG.c],
+      tags: ['Voice', 'Audio Utility', 'Daily Inspiration'],
+      screenshots: [IMG.abstract, IMG.spiral],
       order: 0,
       createdAt: now
     },
     {
       id: uuidv4(),
-      name: 'FormatFlux',
-      shortDescription: 'Universal file converter for documents, audio, images and video.',
-      longOverview: 'FormatFlux collapses a dozen conversion tools into one calm interface. Convert between 200+ formats with a single drag, preview results before committing, and build reusable conversion recipes for the workflows you repeat every day. Subscription includes continuous format updates as new codecs appear.',
-      pricingType: 'subscription',
-      price: 6,
+      name: 'Print Fade Studio',
+      shortDescription: 'Seamless DTF gradient tools for pixel-perfect prints \u2014 no box lines, exact dimensions, 300 DPI.',
+      longOverview: 'Print Fade Studio is a specialized graphic utility built for DTF (direct-to-film) and apparel printing. It creates seamless gradient bleeds that dissolve into the fabric and eliminate the dreaded \u201cbox print\u201d edge. Lock exact pixel dimensions (like 1920\u00d71080), transform and scale with a live preview, and export crisp, press-ready files at a true 300 DPI. One focused tool that turns tricky gradient prints into a repeatable, pixel-perfect workflow.',
+      pricingType: 'one-time',
+      price: 39,
       currency: 'USD',
-      thumbnail: IMG.b,
-      checkoutLink: 'https://buy.stripe.com/test_formatflux',
+      thumbnail: IMG.printFade,
+      checkoutLink: 'https://buy.stripe.com/test_printfadestudio',
       features: [
-        '200+ document, image, audio and video formats',
-        'Reusable one-click conversion recipes',
-        'Queue with pause, resume and priority',
-        'Metadata preservation controls',
-        'Continuous codec updates included'
+        'Seamless gradient bleed \u2014 no visible box edge',
+        'Exact pixel-dimension locking (e.g. 1920\u00d71080)',
+        'True 300 DPI, press-ready export',
+        'Live transform, scale and crop preview',
+        'Purpose-built for DTF & apparel graphics'
       ],
       specs: [
-        { label: 'Platform', value: 'macOS, Windows' },
-        { label: 'Formats', value: '200+ supported' },
-        { label: 'License', value: 'Monthly subscription' },
-        { label: 'Updates', value: 'Rolling, included' }
+        { label: 'Platform', value: 'Windows, macOS' },
+        { label: 'Output', value: '300 DPI PNG / TIFF' },
+        { label: 'Focus', value: 'DTF seamless gradients' },
+        { label: 'License', value: 'Single seat, lifetime' }
       ],
-      tags: ['Conversion', 'Files'],
-      screenshots: [IMG.b, IMG.d],
+      tags: ['Creator', 'Print Utility', 'Graphic Tools'],
+      screenshots: [IMG.printFade],
       order: 1,
-      createdAt: now
-    },
-    {
-      id: uuidv4(),
-      name: 'VaultKey',
-      shortDescription: 'An offline password vault with zero-knowledge, local-only encryption.',
-      longOverview: 'VaultKey keeps your credentials in a single encrypted file that stays on your disk. It uses XChaCha20-Poly1305 with an Argon2id-derived key, so brute forcing is economically hopeless. No accounts, no sync servers, no subscription creep — just a fast, keyboard-driven vault you actually own.',
-      pricingType: 'one-time',
-      price: 19,
-      currency: 'USD',
-      thumbnail: IMG.c,
-      checkoutLink: 'https://buy.stripe.com/test_vaultkey',
-      features: [
-        'XChaCha20-Poly1305 + Argon2id encryption',
-        'Single portable encrypted vault file',
-        'Instant fuzzy search and autotype',
-        'Zero network access by design',
-        'Optional hardware key unlock'
-      ],
-      specs: [
-        { label: 'Platform', value: 'macOS, Windows, Linux' },
-        { label: 'Crypto', value: 'XChaCha20-Poly1305' },
-        { label: 'License', value: 'Single seat, lifetime' },
-        { label: 'Sync', value: 'None — fully local' }
-      ],
-      tags: ['Security', 'Privacy'],
-      screenshots: [IMG.c, IMG.a],
-      order: 2,
-      createdAt: now
-    },
-    {
-      id: uuidv4(),
-      name: 'MetaScrub',
-      shortDescription: 'Strip EXIF, GPS and hidden metadata from files before you share them.',
-      longOverview: 'MetaScrub inspects every file you drop in and surfaces the hidden metadata most tools ignore — GPS coordinates, device serials, author trails and editing history. Review exactly what will be removed, then scrub in bulk while keeping pixel-perfect originals untouched.',
-      pricingType: 'one-time',
-      price: 15,
-      currency: 'USD',
-      thumbnail: IMG.d,
-      checkoutLink: 'https://buy.stripe.com/test_metascrub',
-      features: [
-        'Deep EXIF, IPTC and XMP inspection',
-        'One-click GPS and device-ID removal',
-        'Preview diff before scrubbing',
-        'Preserves original image quality',
-        'Batch folders in seconds'
-      ],
-      specs: [
-        { label: 'Platform', value: 'macOS, Windows' },
-        { label: 'Formats', value: 'JPG / PNG / PDF / DOCX' },
-        { label: 'License', value: 'Single seat, lifetime' },
-        { label: 'Footprint', value: '12 MB installer' }
-      ],
-      tags: ['Privacy', 'Files'],
-      screenshots: [IMG.d, IMG.b],
-      order: 3,
       createdAt: now
     }
   ]

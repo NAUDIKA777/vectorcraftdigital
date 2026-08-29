@@ -7,6 +7,7 @@ import { ArrowUpRight, ArrowRight, Search, X } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 
 const HERO_IMG = 'https://images.unsplash.com/photo-1761998066489-4f32b9a4dff8?fm=jpg&q=85&w=3000'
+const LOGO = 'https://customer-assets-7cd3h4nn.emergentagent.net/job_craft-toolkit-1/artifacts/lreszq0d_ChatGPT%20Image%20Aug%2029%2C%202026%2C%2011_17_41%20AM.png%20vectro%20craft%201.png%201.5.png'
 
 function PriceBadge({ product }) {
   const isSub = product.pricingType === 'subscription'
@@ -111,8 +112,8 @@ export default function App() {
       {/* Nav */}
       <header className="fixed top-0 z-50 w-full border-b border-border bg-background/80 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-          <Link href="/" className="flex items-center gap-2">
-            <span className="h-3 w-3 rotate-45 border border-foreground" />
+          <Link href="/" className="flex items-center gap-2.5">
+            <img src={LOGO} alt="VectorCraft Digital" className="h-9 w-9 rounded-sm object-cover" />
             <span className="font-mono text-sm font-medium uppercase tracking-[0.25em]">VectorCraft</span>
           </Link>
           <nav className="flex items-center gap-8 text-sm text-muted-foreground">
@@ -246,8 +247,8 @@ export default function App() {
       {/* Footer */}
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-6 py-10 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rotate-45 border border-foreground" />
+          <div className="flex items-center gap-2.5">
+            <img src={LOGO} alt="" className="h-8 w-8 rounded-sm object-cover" />
             <span className="font-mono text-xs uppercase tracking-[0.25em]">VectorCraftDigital.com</span>
           </div>
           <p className="font-mono text-xs text-muted-foreground">Easy-to-use utilities. Complicated, simplified. © 2025</p>
