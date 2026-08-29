@@ -14,25 +14,25 @@ const TEAM = [
     role: 'Systems Architect',
     name: 'Liam Chen',
     quote: 'If software requires a 20-minute onboarding tutorial, it\u2019s poorly engineered.',
-    portrait: 'https://images.unsplash.com/photo-1506863530036-1efeddceb993?crop=entropy&cs=srgb&fm=jpg&q=85&w=1200',
+    portrait: 'https://images.unsplash.com/photo-1701728667207-54b43dbdab97?crop=entropy&cs=srgb&fm=jpg&q=85&w=1200',
   },
   {
     role: 'Lead Interaction Designer',
     name: 'David Wang',
     quote: 'Tactile response, clean typography, and zero UI clutter. Get in, get it done, get out.',
-    portrait: 'https://images.unsplash.com/photo-1509460913899-515f1df34fea?crop=entropy&cs=srgb&fm=jpg&q=85&w=1200',
+    portrait: 'https://images.unsplash.com/photo-1600180758890-6b94519a8ba6?crop=entropy&cs=srgb&fm=jpg&q=85&w=1200',
   },
   {
     role: 'Core Logic Engineer',
-    name: 'Kevin O\u2019Sullivan',
+    name: 'Clara Connolly',
     quote: 'Make the math invisible so the tool feels weightless.',
-    portrait: 'https://images.unsplash.com/photo-1574526783053-c3afac70d448?crop=entropy&cs=srgb&fm=jpg&q=85&w=1200',
+    portrait: 'https://images.unsplash.com/photo-1489424731084-a5d8b219a5bb?crop=entropy&cs=srgb&fm=jpg&q=85&w=1200',
   },
   {
     role: 'Product Reliability & QA',
-    name: 'Maria Santos',
+    name: 'Marek D\u0105browski',
     quote: 'If it can break under real-world pressure, it doesn\u2019t leave the workshop.',
-    portrait: 'https://images.unsplash.com/photo-1587397845856-e6cf49176c70?crop=entropy&cs=srgb&fm=jpg&q=85&w=1200',
+    portrait: 'https://images.unsplash.com/photo-1574526783053-c3afac70d448?crop=entropy&cs=srgb&fm=jpg&q=85&w=1200',
   },
 ]
 
@@ -253,7 +253,7 @@ export default function App() {
                   <img
                     src={member.portrait}
                     alt={member.name}
-                    className="h-full w-full object-cover grayscale contrast-[1.05] transition-all duration-700 group-hover:grayscale-0"
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                   />
                 </div>
                 <div className="border-t border-border p-6">
