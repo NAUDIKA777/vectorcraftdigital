@@ -2,8 +2,8 @@
 
 import { useEffect, useState, useMemo } from 'react'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
-import { ArrowUpRight, ArrowRight, Search, X, ExternalLink } from 'lucide-react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { ArrowUpRight, ArrowRight, Search, X, ExternalLink, ChevronDown } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 
 const HERO_IMG = 'https://images.unsplash.com/photo-1761998066489-4f32b9a4dff8?fm=jpg&q=85&w=3000'
@@ -15,26 +15,112 @@ const TEAM = [
     name: 'Liam Chen',
     quote: 'If software requires a 20-minute onboarding tutorial, it\u2019s poorly engineered.',
     portrait: 'https://images.unsplash.com/photo-1701728667207-54b43dbdab97?crop=entropy&cs=srgb&fm=jpg&q=85&w=1200',
+    bio: 'Liam maps the invisible scaffolding that keeps every VectorCraft tool fast and predictable. He obsesses over startup time, memory footprint, and shipping binaries small enough to feel instant.',
+    focus: ['System design', 'Performance', 'Local-first architecture'],
+    favouriteTool: 'Print Fade Studio',
   },
   {
     role: 'Lead Interaction Designer',
     name: 'David Wang',
     quote: 'Tactile response, clean typography, and zero UI clutter. Get in, get it done, get out.',
     portrait: 'https://images.unsplash.com/photo-1600180758890-6b94519a8ba6?crop=entropy&cs=srgb&fm=jpg&q=85&w=1200',
+    bio: 'David turns dense functionality into interfaces you never have to think about. Every control, spacing decision and motion curve passes through his ruthless clutter filter before it ships.',
+    focus: ['Interaction design', 'Typography', 'Motion'],
+    favouriteTool: 'Wisdom and Word',
   },
   {
     role: 'Core Logic Engineer',
     name: 'Clara Connolly',
     quote: 'Make the math invisible so the tool feels weightless.',
     portrait: 'https://images.unsplash.com/photo-1489424731084-a5d8b219a5bb?crop=entropy&cs=srgb&fm=jpg&q=85&w=1200',
+    bio: 'Clara lives in the algorithms most people never see. She makes heavy computation disappear behind a calm, weightless experience \u2014 no spinners, no waiting, just an instant result.',
+    focus: ['Algorithms', 'Image processing', 'Optimization'],
+    favouriteTool: 'Print Fade Studio',
   },
   {
     role: 'Product Reliability & QA',
     name: 'Marek D\u0105browski',
     quote: 'If it can break under real-world pressure, it doesn\u2019t leave the workshop.',
     portrait: 'https://images.unsplash.com/photo-1574526783053-c3afac70d448?crop=entropy&cs=srgb&fm=jpg&q=85&w=1200',
+    bio: 'Marek breaks things on purpose. He runs every build through brutal real-world stress tests so that by the time a tool reaches you, there are simply no surprises left to find.',
+    focus: ['QA automation', 'Edge cases', 'Release engineering'],
+    favouriteTool: 'Wisdom and Word',
   },
 ]
+
+function TeamCard({ member, index, products }) {
+  const [open, setOpen] = useState(false)
+  const fav = products.find((p) => p.name === member.favouriteTool)
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-60px' }}
+      transition={{ duration: 0.5, delay: index * 0.08 }}
+      className="group flex flex-col self-start border border-border bg-card"
+    >
+      <div className="aspect-[4/5] overflow-hidden">
+        <img
+          src={member.portrait}
+          alt={member.name}
+          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+        />
+      </div>
+      <div className="flex flex-1 flex-col border-t border-border p-6">
+        <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">{member.role}</span>
+        <h3 className="mt-2 text-lg font-semibold tracking-swiss">{member.name}</h3>
+        <p className="mt-4 border-l border-border pl-4 text-sm italic leading-relaxed text-foreground/80">
+          “{member.quote}”
+        </p>
+
+        <button
+          onClick={() => setOpen((v) => !v)}
+          className="mt-5 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
+        >
+          {open ? 'Hide bio' : 'Read bio'}
+          <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
+        </button>
+
+        <AnimatePresence initial={false}>
+          {open && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.35, ease: 'easeInOut' }}
+              className="overflow-hidden"
+            >
+              <div className="space-y-5 pt-5">
+                <p className="text-sm leading-relaxed text-muted-foreground">{member.bio}</p>
+                <div>
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Focus areas</span>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {member.focus.map((f) => (
+                      <span key={f} className="border border-border px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-foreground/80">
+                        {f}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Favourite in-house tool</span>
+                  {fav ? (
+                    <Link href={`/product/${fav.id}`} className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-foreground transition-colors hover:text-muted-foreground">
+                      {member.favouriteTool}
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </Link>
+                  ) : (
+                    <p className="mt-2 text-sm font-medium text-foreground">{member.favouriteTool}</p>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </motion.div>
+  )
+}
 
 function PriceBadge({ product }) {
   const isSub = product.pricingType === 'subscription'
@@ -241,29 +327,7 @@ export default function App() {
 
           <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {TEAM.map((member, i) => (
-              <motion.div
-                key={member.name}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
-                transition={{ duration: 0.5, delay: i * 0.08 }}
-                className="group border border-border bg-card"
-              >
-                <div className="aspect-[4/5] overflow-hidden">
-                  <img
-                    src={member.portrait}
-                    alt={member.name}
-                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                  />
-                </div>
-                <div className="border-t border-border p-6">
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">{member.role}</span>
-                  <h3 className="mt-2 text-lg font-semibold tracking-swiss">{member.name}</h3>
-                  <p className="mt-4 border-l border-border pl-4 text-sm italic leading-relaxed text-foreground/80">
-                    “{member.quote}”
-                  </p>
-                </div>
-              </motion.div>
+              <TeamCard key={member.name} member={member} index={i} products={products} />
             ))}
           </div>
         </div>
