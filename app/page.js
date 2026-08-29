@@ -3,11 +3,38 @@
 import { useEffect, useState, useMemo } from 'react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
-import { ArrowUpRight, ArrowRight, Search, X } from 'lucide-react'
+import { ArrowUpRight, ArrowRight, Search, X, ExternalLink } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 
 const HERO_IMG = 'https://images.unsplash.com/photo-1761998066489-4f32b9a4dff8?fm=jpg&q=85&w=3000'
 const LOGO = 'https://customer-assets-7cd3h4nn.emergentagent.net/job_craft-toolkit-1/artifacts/lreszq0d_ChatGPT%20Image%20Aug%2029%2C%202026%2C%2011_17_41%20AM.png%20vectro%20craft%201.png%201.5.png'
+
+const TEAM = [
+  {
+    role: 'Systems Architect',
+    name: 'Liam Chen',
+    quote: 'If software requires a 20-minute onboarding tutorial, it\u2019s poorly engineered.',
+    portrait: 'https://images.unsplash.com/photo-1506863530036-1efeddceb993?crop=entropy&cs=srgb&fm=jpg&q=85&w=1200',
+  },
+  {
+    role: 'Lead Interaction Designer',
+    name: 'David Wang',
+    quote: 'Tactile response, clean typography, and zero UI clutter. Get in, get it done, get out.',
+    portrait: 'https://images.unsplash.com/photo-1509460913899-515f1df34fea?crop=entropy&cs=srgb&fm=jpg&q=85&w=1200',
+  },
+  {
+    role: 'Core Logic Engineer',
+    name: 'Kevin O\u2019Sullivan',
+    quote: 'Make the math invisible so the tool feels weightless.',
+    portrait: 'https://images.unsplash.com/photo-1574526783053-c3afac70d448?crop=entropy&cs=srgb&fm=jpg&q=85&w=1200',
+  },
+  {
+    role: 'Product Reliability & QA',
+    name: 'Maria Santos',
+    quote: 'If it can break under real-world pressure, it doesn\u2019t leave the workshop.',
+    portrait: 'https://images.unsplash.com/photo-1587397845856-e6cf49176c70?crop=entropy&cs=srgb&fm=jpg&q=85&w=1200',
+  },
+]
 
 function PriceBadge({ product }) {
   const isSub = product.pricingType === 'subscription'
@@ -41,7 +68,7 @@ function ProductCard({ product, index, onTagClick }) {
             <div className="flex items-start justify-between gap-4">
               <h3 className="text-lg font-semibold tracking-swiss">{product.name}</h3>
               <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                {product.pricingType === 'subscription' ? 'SUB' : 'BUY'}
+                {product.pricingType === 'subscription' ? 'SUB' : 'ONE-TIME'}
               </span>
             </div>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground line-clamp-2">
@@ -69,6 +96,18 @@ function ProductCard({ product, index, onTagClick }) {
                 <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </span>
             </div>
+            <span
+              role="button"
+              tabIndex={0}
+              onClick={(e) => {
+                e.preventDefault(); e.stopPropagation()
+                if (product.checkoutLink) window.open(product.checkoutLink, '_blank', 'noopener')
+              }}
+              className="mt-4 flex w-full items-center justify-center gap-2 border border-border py-2.5 text-xs font-medium text-foreground/90 transition-colors hover:bg-accent hover:text-foreground"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+              Launch Tool
+            </span>
           </div>
         </div>
       </Link>
@@ -140,6 +179,7 @@ export default function App() {
             <span className="font-mono text-sm font-medium uppercase tracking-[0.25em]">VectorCraft</span>
           </Link>
           <nav className="flex items-center gap-8 text-sm text-muted-foreground">
+            <a href="#team" className="hidden transition-colors hover:text-foreground sm:inline">Team</a>
             <a href="#products" className="transition-colors hover:text-foreground">Products</a>
             <Link href="/admin" className="font-mono text-xs uppercase tracking-widest transition-colors hover:text-foreground">Admin</Link>
           </nav>
@@ -182,6 +222,50 @@ export default function App() {
             </a>
             <span className="font-mono text-xs text-muted-foreground">{products.length} tools available</span>
           </motion.div>
+        </div>
+      </section>
+
+      {/* Team */}
+      <section id="team" className="border-b border-border">
+        <div className="mx-auto max-w-6xl px-6 py-24">
+          <div className="flex flex-col gap-6 border-b border-border pb-6 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <h2 className="text-2xl font-semibold tracking-swiss">The Team Behind The Tools</h2>
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                Built out of an unpretentious, converted engineering studio in Southern California.
+                No corporate bloat—just a small, diverse crew dedicated to clean, single-purpose software.
+              </p>
+            </div>
+            <span className="hidden shrink-0 font-mono text-xs uppercase tracking-widest text-muted-foreground lg:block">Studio / SoCal</span>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {TEAM.map((member, i) => (
+              <motion.div
+                key={member.name}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-60px' }}
+                transition={{ duration: 0.5, delay: i * 0.08 }}
+                className="group border border-border bg-card"
+              >
+                <div className="aspect-[4/5] overflow-hidden">
+                  <img
+                    src={member.portrait}
+                    alt={member.name}
+                    className="h-full w-full object-cover grayscale contrast-[1.05] transition-all duration-700 group-hover:grayscale-0"
+                  />
+                </div>
+                <div className="border-t border-border p-6">
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">{member.role}</span>
+                  <h3 className="mt-2 text-lg font-semibold tracking-swiss">{member.name}</h3>
+                  <p className="mt-4 border-l border-border pl-4 text-sm italic leading-relaxed text-foreground/80">
+                    “{member.quote}”
+                  </p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </section>
 

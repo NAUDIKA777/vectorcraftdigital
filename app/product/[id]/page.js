@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { motion } from 'framer-motion'
-import { ArrowLeft, Check, Lock } from 'lucide-react'
+import { ArrowLeft, Check, ExternalLink } from 'lucide-react'
 
 export default function ProductPage() {
   const params = useParams()
@@ -123,7 +123,7 @@ export default function ProductPage() {
           </div>
         </div>
 
-        {/* Checkout section */}
+        {/* Launch section */}
         <motion.div
           initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}
           className="mt-24 border border-border bg-card"
@@ -136,7 +136,9 @@ export default function ProductPage() {
                 <span className="pb-1.5 font-mono text-sm text-muted-foreground">{isSub ? '/ month' : 'once'}</span>
               </div>
               <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-                {isSub ? 'Cancel anytime. Includes all updates while subscribed.' : 'Pay once, own it forever. Includes lifetime updates.'}
+                {isSub
+                  ? 'Sign-up, accounts and billing are handled inside the app. Cancel anytime.'
+                  : 'Sign-up and one-time purchase are handled inside the app. Yours forever once bought.'}
               </p>
             </div>
             <div className="flex flex-col justify-center p-10">
@@ -146,10 +148,10 @@ export default function ProductPage() {
                 rel="noopener noreferrer"
                 className="inline-flex w-full items-center justify-center gap-2 bg-primary px-6 py-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
               >
-                <Lock className="h-4 w-4" />
-                {isSub ? 'Subscribe with Stripe' : 'Buy now with Stripe'}
+                <ExternalLink className="h-4 w-4" />
+                Launch {product.name}
               </a>
-              <p className="mt-4 text-center font-mono text-[11px] text-muted-foreground">Secure checkout — powered by Stripe</p>
+              <p className="mt-4 text-center font-mono text-[11px] text-muted-foreground">Opens the app in a new tab — an independent VectorCraft utility</p>
             </div>
           </div>
         </motion.div>

@@ -44,7 +44,7 @@ function seedProducts() {
       price: 4,
       currency: 'USD',
       thumbnail: IMG.abstract,
-      checkoutLink: 'https://buy.stripe.com/test_wisdomandword',
+      checkoutLink: 'https://wisdomandword.app',
       features: [
         'One curated piece of wisdom, every single day',
         'Natural read-aloud voice narration',
@@ -72,7 +72,7 @@ function seedProducts() {
       price: 39,
       currency: 'USD',
       thumbnail: IMG.printFade,
-      checkoutLink: 'https://buy.stripe.com/test_printfadestudio',
+      checkoutLink: 'https://printfadestudio.app',
       features: [
         'Seamless gradient bleed \u2014 no visible box edge',
         'Exact pixel-dimension locking (e.g. 1920\u00d71080)',

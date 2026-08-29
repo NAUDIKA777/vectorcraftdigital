@@ -210,8 +210,8 @@ function ProductForm({ initial, onSubmit, onClose, uploadImage }) {
       </div>
 
       <div className="space-y-2">
-        <Label>Checkout Link (Stripe Payment Link)</Label>
-        <Input value={form.checkoutLink} onChange={set('checkoutLink')} placeholder="https://buy.stripe.com/\u2026" />
+        <Label>App Link <span className="text-muted-foreground">(outbound URL to the child app)</span></Label>
+        <Input value={form.checkoutLink} onChange={set('checkoutLink')} placeholder="https://yourtool.app" />
       </div>
 
       <div className="space-y-2">
